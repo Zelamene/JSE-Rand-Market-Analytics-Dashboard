@@ -66,24 +66,45 @@ st.markdown(
         border-radius: 99px; margin-top: 0.85rem; margin-bottom: 0.4rem;
     }
 
-    div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stMetric"]) {
-        margin-top: 0.3rem;
-    }
-
-    [data-testid="stMetric"] {
+    div[data-testid="stMetric"] {
         background: #FFFFFF;
-        border: 1px solid #E3E8E3;
-        border-left: 4px solid #84CC16;
-        border-radius: 12px;
-        padding: 0.9rem 1.1rem;
-        box-shadow: 0 1px 2px rgba(27, 67, 50, 0.06);
+        border: 1px solid #E5EAE7;
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
+        min-height: 7.4rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        transition: box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {
-        color: #6B7280; font-weight: 600;
+    div[data-testid="stMetric"]:hover {
+        border-color: #D4DDD8;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     }
-    [data-testid="stMetricValue"] { color: #1B4332; font-weight: 700; }
+    [data-testid="stMetricLabel"],
+    [data-testid="stMetricLabel"] > div,
+    [data-testid="stMetricLabel"] p {
+        color: #64748B !important;
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.01em;
+        min-height: 2.2rem;
+        line-height: 1.35 !important;
+    }
+    [data-testid="stMetricValue"] {
+        color: #1B4332;
+        font-size: 1.85rem !important;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15 !important;
+    }
+    [data-testid="stMetricDelta"] {
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+    }
     [data-testid="stMetricLabel"] svg {
-        fill: #9CA3AF;
+        fill: #94A3B8;
     }
     [data-testid="stMetricLabel"] svg:hover {
         fill: #52B788;
