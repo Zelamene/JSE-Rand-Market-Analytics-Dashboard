@@ -9,6 +9,9 @@ and next-day execution to avoid lookahead bias.
 
 **Analysis period:** 2 Jan 2019 – 14 Jul 2026 (1,879 trading days)
 
+**Figures as of 14 July 2026.** The live app fetches fresh yfinance data, so
+its numbers will differ from the snapshot below.
+
 ## Key findings
 
 ### 1. The rand-hedge effect is episodic, not constant
@@ -110,16 +113,34 @@ single name in the sample.
   the day the crossover printed.
 - **Transaction costs matter.** 0.3% per position change (~0.6% per round
   trip: brokerage + spread + impact) is realistic for South Africa and
-  materially erodes the crossover's edge.
+  materially erodes the crossover's edge. Costs are charged on the
+  execution day, not the signal day.
 - **Correlation is dynamic.** The rand-hedge relationship isn't always
   "on" — it emerges during acute rand moves, which is what makes it
   tactical rather than structural.
 - **Data can't be trusted blindly.** Initial results showed an impossible
   -99% one-day move in the Satrix 40 — a provider glitch on 2025-04-25 —
   which corrupted every drawdown figure. I added an outlier guard that
-  flags and interpolates single-day moves beyond a 50% threshold before
+  detects and interpolates single-day moves beyond a 50% threshold before
   any calculation runs. The 04 Apr 2025 (-4.83%) entry in the worst-days
   table is the *real* data point that survived cleaning.
+
+## Limitations
+
+- **Figures as of 14 July 2026.** The table above is a point-in-time
+  snapshot. The live app refreshes prices, so its metrics will differ.
+- **One instrument.** The backtest trades only the Satrix 40. The other
+  tickers support the correlation and volatility analysis, not portfolio
+  construction.
+- **One parameter pair.** Only the fixed 50/200-day SMA crossover is tested.
+  There is no optimisation, walk-forward check, or comparison of other
+  windows.
+- **10 trades.** The reported result rests on 10 position changes, so a few
+  episodes dominate the CAGR and drawdown figures.
+- **No out-of-sample test.** All metrics are in-sample over the full period;
+  there is no holdout or train/test split.
+- **Transaction costs are an assumption.** 0.3% per position change is an
+  estimate of brokerage, spread and impact, not a measured fill.
 
 ## Tech stack
 

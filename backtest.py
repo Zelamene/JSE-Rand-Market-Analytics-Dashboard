@@ -11,13 +11,15 @@ def backtest_sma(ma_df, cost=0.003):
 
     # Create buy/sell signals based on the moving average crossover
     df["signal"] = (df["MA50"] > df["MA200"]).astype(int)
-    df["position"] = df["signal"].shift(1)  # enter the trade on the next trading day
-    df["trade"] = df["signal"].diff().fillna(0)  # marks when a position changes
+    # Signals execute on the next trading day's close.
+    df["position"] = df["signal"].shift(1).fillna(0)
+    # A cost is paid when the position actually changes, not when the signal prints.
+    df["trade"] = df["position"].diff().fillna(df["position"])
 
     # Calculate the ETF's daily returns
     df["ret"] = df["Satrix40"].pct_change()
 
-    # Apply returns only while invested and subtract trading costs when positions change
+    # Apply returns only while invested and subtract costs on execution days
     df["strat_ret_gross"] = df["position"] * df["ret"]
     df["cost"] = df["trade"].abs() * cost
     df["strat_ret_net"] = df["strat_ret_gross"] - df["cost"]
