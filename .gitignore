@@ -217,3 +217,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated local data
+cache/
+powerbi/data/
+
+powerbi/README.md
