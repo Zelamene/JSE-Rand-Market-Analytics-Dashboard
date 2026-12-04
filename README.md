@@ -131,3 +131,14 @@ Python, pandas, NumPy, yfinance, Streamlit, Plotly
 pip install -r requirements.txt
 streamlit run app.py
 ```
+
+## Power BI export
+
+`export_powerbi.py` publishes the same analysis as star-schema CSV tables for
+three Power BI pages: sell-off drill-down, Rand hedge vs SA Inc, and the
+backtest trade log/worst days.
+
+```bash
+python export_powerbi.py --start 2019-01-01 --out powerbi/data
+```
+

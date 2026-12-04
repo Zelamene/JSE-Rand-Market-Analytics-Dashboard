@@ -1,0 +1,95 @@
+
+//  Sell-off drill-down 
+
+Monthly Return :=
+AVERAGE ( fact_monthly_returns[monthly_return] )
+
+USDZAR Move :=
+AVERAGE ( fact_fx_monthly[usdzar_return] )
+
+Excess vs USDZAR :=
+[Monthly Return] - [USDZAR Move]
+
+Best Stock Return :=
+CALCULATE (
+    MAXX ( VALUES ( dim_ticker[ticker] ), [Monthly Return] ),
+    dim_ticker[asset_group] IN { "Rand hedges", "SA Inc" }
+)
+
+Worst Stock Return :=
+CALCULATE (
+    MINX ( VALUES ( dim_ticker[ticker] ), [Monthly Return] ),
+    dim_ticker[asset_group] IN { "Rand hedges", "SA Inc" }
+)
+
+Return Spread :=
+[Best Stock Return] - [Worst Stock Return]
+
+Sell-off Rank :=
+MIN ( fact_fx_monthly[move_rank] )
+
+//  Rand hedge vs SA Inc 
+
+Index Level :=
+MAX ( fact_series_monthly[index_level] )
+
+Cumulative Return :=
+DIVIDE ( [Index Level], 100 ) - 1
+
+Annual Return :=
+AVERAGE ( fact_series_annual[annual_return] )
+
+Avg 60d Correlation :=
+AVERAGE ( fact_rolling_corr[correlation_60d] )
+
+//  Backtest explained 
+
+// Defaults to the SMA strategy when no single strategy is selected.
+CAGR :=
+VAR SelectedStrategy =
+    SELECTEDVALUE ( dim_strategy[strategy], "SMA Crossover" )
+RETURN
+    CALCULATE (
+        MAX ( fact_metrics[cagr] ),
+        fact_metrics[strategy] = SelectedStrategy
+    )
+
+Max Drawdown :=
+VAR SelectedStrategy =
+    SELECTEDVALUE ( dim_strategy[strategy], "SMA Crossover" )
+RETURN
+    CALCULATE (
+        MIN ( fact_equity[drawdown] ),
+        fact_equity[strategy] = SelectedStrategy
+    )
+
+Trades :=
+COUNTROWS ( fact_trades )
+
+Win Rate :=
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fact_trades ), fact_trades[gross_return] > 0 ),
+    [Trades]
+)
+
+Average Trade Return :=
+AVERAGE ( fact_trades[gross_return] )
+
+Open Trades :=
+CALCULATE ( COUNTROWS ( fact_trades ), fact_trades[status] = "Open" )
+
+Days Invested :=
+CALCULATE ( COUNTROWS ( fact_positions ), fact_positions[position] = 1 )
+
+% Days Invested :=
+DIVIDE ( [Days Invested], COUNTROWS ( fact_positions ) )
+
+Worst Day Return :=
+MIN ( fact_worst_days[satrix_return] )
+
+// Requires fact_trades[exit_date] and dim_date[date] to be Date columns.
+Trades Exited :=
+CALCULATE (
+    [Trades],
+    USERELATIONSHIP ( fact_trades[exit_date], dim_date[date] )
+)

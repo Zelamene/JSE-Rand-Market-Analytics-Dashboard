@@ -1,0 +1,41 @@
+{
+  "name": "JSE Rand",
+  "dataColors": [
+    "#1B4332",
+    "#84CC16",
+    "#52B788",
+    "#6B7280",
+    "#2D6A4F",
+    "#9CA3AF",
+    "#B5E48C",
+    "#374151"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F2937",
+  "tableAccent": "#2D6A4F",
+  "good": "#2D6A4F",
+  "neutral": "#9CA3AF",
+  "bad": "#B91C1C",
+  "textClasses": {
+    "title": {
+      "fontFace": "Inter",
+      "fontSize": 14,
+      "color": "#1B4332"
+    },
+    "header": {
+      "fontFace": "Inter",
+      "fontSize": 12,
+      "color": "#1B4332"
+    },
+    "label": {
+      "fontFace": "Inter",
+      "fontSize": 11,
+      "color": "#6B7280"
+    },
+    "callout": {
+      "fontFace": "Inter",
+      "fontSize": 24,
+      "color": "#1B4332"
+    }
+  }
+}
