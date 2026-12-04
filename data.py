@@ -1,3 +1,4 @@
+import time
 import yfinance as yf
 import pandas as pd
 from pathlib import Path
@@ -15,6 +16,17 @@ TICKERS = {
 
 CACHE_DIR = Path("cache")
 CACHE_DIR.mkdir(exist_ok=True)
+
+CACHE_TTL = 24 * 60 * 60
+
+
+def _cache_path(name, start):
+    start = pd.Timestamp(start).strftime("%Y-%m-%d")
+    return CACHE_DIR / f"{name}_{start}.csv"
+
+
+def _is_fresh(path):
+    return path.exists() and time.time() - path.stat().st_mtime < CACHE_TTL
 
 
 # Replace unusually large daily jumps with interpolated values.
@@ -36,9 +48,9 @@ def fetch_data(start="2019-01-01"):
     prices = {}
 
     for name, ticker in TICKERS.items():
-        filepath = CACHE_DIR / f"{name}.csv"
+        filepath = _cache_path(name, start)
 
-        if filepath.exists():
+        if _is_fresh(filepath):
             df = pd.read_csv(filepath, index_col=0, parse_dates=True)
         else:
             df = yf.download(ticker, start=start, progress=False)
@@ -46,7 +58,10 @@ def fetch_data(start="2019-01-01"):
             if isinstance(df.columns, pd.MultiIndex):
                 df.columns = df.columns.get_level_values(0)
 
-            df.to_csv(filepath)
+            if df.empty and filepath.exists():
+                df = pd.read_csv(filepath, index_col=0, parse_dates=True)
+            elif not df.empty:
+                df.to_csv(filepath)
 
         # Flatten multi-level columns if they exist.
         if isinstance(df.columns, pd.MultiIndex):

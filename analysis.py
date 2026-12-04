@@ -2,6 +2,29 @@ import pandas as pd
 import numpy as np
 
 
+def rand_selloff(prices):
+    """
+    Find the calendar month with the largest USD/ZAR rise (rand sell-off)
+    and return that month plus each asset's return over it.
+    """
+    monthly = prices.groupby(prices.index.to_period("M")).last()
+    zar_monthly = monthly.pct_change()["USDZAR"].dropna()
+
+    if zar_monthly.empty:
+        return None, None
+
+    period = zar_monthly.idxmax()
+    episode = prices[prices.index.to_period("M") == period]
+
+    if len(episode) < 2:
+        return None, None
+
+    asset_returns = (episode.iloc[-1] / episode.iloc[0] - 1).sort_values(
+        ascending=False
+    )
+    return period, asset_returns
+
+
 def compute_analytics(prices):
     """prices: DataFrame with all tickers (including USDZAR and Satrix40)."""
     returns = prices.pct_change().dropna()

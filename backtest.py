@@ -46,3 +46,71 @@ def backtest_sma(ma_df, cost=0.003):
     }
 
     return df, metrics
+
+
+def trade_log(df):
+    """
+    Pair position changes into entry/exit trades.
+
+    df: the backtest DataFrame returned by backtest_sma.
+    Returns one row per trade, with an open trade shown as Exit = NaT.
+    """
+    columns = [
+        "Entry",
+        "Entry price",
+        "Exit",
+        "Exit price",
+        "Return",
+        "Days",
+    ]
+    if df.empty:
+        return pd.DataFrame(columns=columns)
+
+    position = df["position"].fillna(0)
+    changes = position.diff().fillna(position)
+    events = df.loc[changes != 0]
+
+    rows = []
+    entry = None
+
+    for date, row in events.iterrows():
+        if row["position"] > 0:
+            entry = (date, row["Satrix40"])
+        elif entry is not None:
+            entry_date, entry_price = entry
+            rows.append(
+                {
+                    "Entry": entry_date,
+                    "Entry price": entry_price,
+                    "Exit": date,
+                    "Exit price": row["Satrix40"],
+                    "Return": row["Satrix40"] / entry_price - 1,
+                    "Days": (date - entry_date).days,
+                }
+            )
+            entry = None
+
+    if entry is not None:
+        entry_date, entry_price = entry
+        last_date = df.index[-1]
+        rows.append(
+            {
+                "Entry": entry_date,
+                "Entry price": entry_price,
+                "Exit": pd.NaT,
+                "Exit price": None,
+                "Return": df["Satrix40"].iloc[-1] / entry_price - 1,
+                "Days": (last_date - entry_date).days,
+            }
+        )
+
+    return pd.DataFrame(rows, columns=columns)
+
+
+def worst_days(df, n=5):
+    """The n worst Satrix 40 days, with the strategy's position on each day."""
+    worst = df.nsmallest(n, "ret")[["ret", "position"]].copy()
+    worst["Date"] = worst.index
+    worst["Satrix 40 return"] = worst["ret"]
+    worst["Strategy position"] = np.where(worst["position"] > 0, "Long", "Flat")
+    return worst[["Date", "Satrix 40 return", "Strategy position"]].reset_index(drop=True)

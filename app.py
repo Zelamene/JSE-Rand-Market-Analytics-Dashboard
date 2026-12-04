@@ -4,8 +4,8 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 from data import fetch_data, TICKERS
-from analysis import compute_analytics
-from backtest import backtest_sma
+from analysis import compute_analytics, rand_selloff
+from backtest import backtest_sma, trade_log, worst_days
 
 st.set_page_config(page_title="JSE + Rand Dashboard", layout="wide", initial_sidebar_state="expanded")
 
@@ -22,6 +22,12 @@ hairline = "#E3E8E3"
 GRID = "#EAEFEA"
 
 COLORWAY = [Forest, Lime, MID_Green, Grey, Green, Grey_SOFT, Lime_SOFT, "#374151"]
+
+ASSET_LABELS = {
+    "USDZAR": "USD/ZAR",
+    "StandardBank": "Standard Bank",
+    "Satrix40": "Satrix 40",
+}
 st.markdown(
     """
     <style>
@@ -309,6 +315,25 @@ with tab2:
         "Shoprite often show weaker or negative correlation."
     )
 
+    st.divider()
+
+    st.subheader("Rand sell-off snapshot")
+    selloff_period, selloff_returns = rand_selloff(prices)
+    if selloff_period is None:
+        st.info("Not enough history to identify a rand sell-off month.")
+    else:
+        selloff_view = pd.DataFrame(
+            {
+                "Asset": [ASSET_LABELS.get(k, k) for k in selloff_returns.index],
+                "Return": [f"{v:+.1%}" for v in selloff_returns],
+            }
+        )
+        st.caption(
+            f"Largest monthly USD/ZAR rise in the selected period: "
+            f"{selloff_period.strftime('%B %Y')}. Asset returns over the same month."
+        )
+        st.dataframe(selloff_view, hide_index=True, use_container_width=True)
+
 with tab3:
     st.subheader("50/200 SMA crossover backtest - Satrix 40")
     backtest_df, metrics = backtest_sma(ma)
@@ -348,3 +373,42 @@ with tab3:
         "Long when the 50-day SMA is above the 200-day; 0.3% transaction cost "
         "per trade with next-day execution."
     )
+
+    st.divider()
+
+    st.subheader("Trade log")
+    st.caption(
+        "Entries and exits execute at the close after the signal. Returns are "
+        "gross of the 0.3% transaction cost applied in the equity curve."
+    )
+    trades = trade_log(backtest_df)
+    if trades.empty:
+        st.info("No trades in the selected period.")
+    else:
+        trades_view = trades.copy()
+        trades_view["Entry"] = trades_view["Entry"].dt.strftime("%Y-%m-%d")
+        trades_view["Exit"] = (
+            trades_view["Exit"].dt.strftime("%Y-%m-%d").fillna("Open")
+        )
+        trades_view["Entry price"] = trades_view["Entry price"].map(
+            lambda x: f"{x:,.2f}"
+        )
+        trades_view["Exit price"] = trades_view["Exit price"].map(
+            lambda x: f"{x:,.2f}" if pd.notna(x) else "–"
+        )
+        trades_view["Return"] = trades_view["Return"].map(lambda x: f"{x:+.1%}")
+        st.dataframe(trades_view, hide_index=True, use_container_width=True)
+
+    st.divider()
+
+    st.subheader("Sell-off exposure - worst 5 trading days")
+    st.caption(
+        "Worst Satrix 40 days in the sample, and whether the strategy held the "
+        "index on that day."
+    )
+    worst_view = worst_days(backtest_df)
+    worst_view["Date"] = worst_view["Date"].dt.strftime("%Y-%m-%d")
+    worst_view["Satrix 40 return"] = worst_view["Satrix 40 return"].map(
+        lambda x: f"{x:+.2%}"
+    )
+    st.dataframe(worst_view, hide_index=True, use_container_width=True)
